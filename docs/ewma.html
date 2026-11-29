@@ -99,6 +99,13 @@ dfn:hover::after,dfn:focus::after{content:attr(title);position:absolute;left:0;t
 @media (max-width:760px){.flowgrid{grid-template-columns:1fr}.flowgrid .explain{transform:none!important}.flowgrid .explain::after{left:24px;top:-10px;border:10px solid transparent;border-bottom-color:var(--warm);border-top:0}}
 pre{margin:0;background:var(--code-bg);color:var(--code-fg);font-family:var(--mono);font-size:13.5px;line-height:1.55;padding:16px 18px;border-radius:10px;overflow-x:auto}
 pre .cm{color:#8FA3B8}pre .kw{color:#9CDCFE}
+.tblwrap{overflow-x:auto}
+.cmp{border-collapse:collapse;width:100%;min-width:640px}
+.cmp th{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:bottom;line-height:1.35}
+.cmp td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:14px;font-variant-numeric:tabular-nums}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp td:first-child{font-family:var(--body);font-size:15px}
+.cmp tr:last-child td{border-bottom:0}
 .conv{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
 .conv div{background:var(--accent-soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
 .conv b{font-family:var(--mono);font-weight:500;font-size:18px;font-variant-numeric:tabular-nums}
@@ -303,6 +310,21 @@ sigma = (vol_a * 252 ** 0.5).shift(1)
 <span class="cm"># the plain rolling version, for comparison</span>
 sigma_roll = (r.rolling(60).std() * 252 ** 0.5).shift(1)</pre>
   <p class="note">Default pandas <code style="font-family:var(--mono)">.ewm().std()</code> applies a small bias correction (<code style="font-family:var(--mono)">bias=False</code>) and centres on the mean, so it will not match the RiskMetrics recursion to the last decimal. For sizing positions the difference is irrelevant; for reproducing a paper, pass <code style="font-family:var(--mono)">bias=True</code> and apply it to <code style="font-family:var(--mono)">r**2</code> instead.</p>
+  <h3 style="margin-top:14px">Settings in three sources</h3>
+  <p>Carver (2015) specifies an exponentially weighted average by a look-back window L in days, from which the decay follows (Appendix B, p. 283). It is the pandas <code style="font-family:var(--mono)">span</code>.</p>
+  <div class="formula"><span class="w">α</span> = <span class="frac"><span>2</span><span>L + 1</span></span>, &nbsp; <span class="k">λ</span> = 1 − <span class="frac"><span>2</span><span>L + 1</span></span></div>
+  <p class="reading">"The share given to the newest observation is <span style="color:var(--warm)">two divided by the look-back plus one</span>; the share kept from yesterday's average is <span style="color:var(--accent)">one minus that</span>." A look-back of 36 days gives α = 2 ÷ 37.</p>
+  <div class="lab">
+    <div class="lab-head"><h3>Three settings on one scale</h3><span class="tag">computed on this page</span></div>
+    <div class="tblwrap">
+      <table class="cmp">
+        <thead><tr><th>Source</th><th>Setting as stated</th><th>λ</th><th>Half-life, days</th><th>Centre of mass, days</th><th>Simple window by half-life</th><th>Simple window by centre of mass</th></tr></thead>
+        <tbody id="cmpBody"></tbody>
+      </table>
+    </div>
+    <p class="note">Half-life = ln ½ ÷ ln λ. Centre of mass = λ ÷ (1 − λ). A simple average over N days has an average age of (N − 1) ÷ 2 days, so equal average ages give N = 2 × centre of mass + 1, which is the span. Taking the half-life as half the window gives N = 2 × half-life.</p>
+  </div>
+  <p>The two conventions for an equivalent simple window give different answers. Carver states that a 36-day look-back is equivalent to a 25-day simple moving average, and that the RiskMetrics measure has the half-life of a 20-day simple moving average; both statements follow the half-life convention, under which the table gives <span id="cmpCarver"></span> and <span id="cmpRM"></span> days. Under the centre-of-mass convention the same two settings correspond to <span id="cmpCarverC"></span> and <span id="cmpRMC"></span> days. The three settings differ by less than <span id="cmpGap"></span> days of half-life.</p>
 </section>
 
 <section class="wrap">
@@ -343,7 +365,7 @@ sigma_roll = (r.rolling(60).std() * 252 ** 0.5).shift(1)</pre>
   <h2>Sources</h2>
   <div class="gloss">
     <div><b>RiskMetrics</b><span>J.P. Morgan / Reuters, <em>RiskMetrics Technical Document</em>, 4th ed., 1996. The origin of the EWMA variance recursion and the λ = 0.94 daily default (ch. 5).</span></div>
-    <div><b>Carver</b><span>R. Carver, <em>Systematic Trading</em>, Harriman House, 2015. Volatility targeting and position sizing by recent volatility (ch. 9–10); why the estimate should be fast-moving.</span></div>
+    <div><b>Carver</b><span>R. Carver, <em>Systematic Trading</em>, Harriman House, 2015, printed copy. Price volatility as the standard deviation of daily percentage returns, estimated with a 36-day exponentially weighted look-back (ch. 10, the section beginning on p. 155); the decay obtained from a look-back window, 2 ÷ (L + 1) (Appendix B, p. 283).</span></div>
     <div><b>Moskowitz et al.</b><span>T. Moskowitz, Y. H. Ooi, L. H. Pedersen, "Time Series Momentum", <em>Journal of Financial Economics</em> 104 (2012). Positions scaled by an EWMA volatility with a 60-day centre of mass (section 2).</span></div>
     <div><b>Parkinson; Garman–Klass</b><span>M. Parkinson, "The Extreme Value Method for Estimating the Variance of the Rate of Return", <em>Journal of Business</em> 53 (1980); M. Garman and M. Klass, "On the Estimation of Security Price Volatilities from Historical Data", <em>Journal of Business</em> 53 (1980). Range-based estimators in section 4.</span></div>
     <div><b>Andersen et al.</b><span>T. Andersen, T. Bollerslev, F. Diebold, P. Labys, "Modeling and Forecasting Realized Volatility", <em>Econometrica</em> 71 (2003). Intraday realised variance.</span></div>
@@ -451,8 +473,19 @@ window.addEventListener('resize',placeFlowX); if(document.fonts&&document.fonts.
 // ---------- Converter ----------
 function conv(){const hl=Math.max(0.1,+$('hlIn').value||11);const lam=Math.pow(0.5,1/hl),a=1-lam;$('cLam').textContent=lam.toFixed(3);$('cAlpha').textContent=a.toFixed(3);$('cCom').textContent=(lam/(1-lam)).toFixed(1);$('cSpan').textContent=(2/a-1).toFixed(1);}
 $('hlIn').addEventListener('input',conv);
+// ---------- Three settings ----------
+function settings(){
+  const fromLam=l=>({lam:l}), fromSpan=L=>({lam:1-2/(L+1)});
+  const rows=[['RiskMetrics (1996), ch. 5','λ = 0.94',fromLam(0.94)],['This project, <code style="font-family:var(--mono)">realised_vol</code>','span 30',fromSpan(30)],['Carver (2015), p. 155','look-back 36',fromSpan(36)]]
+    .map(([src,set,o])=>{const hl=Math.log(0.5)/Math.log(o.lam), com=o.lam/(1-o.lam); return {src,set,lam:o.lam,hl,com,nHl:2*hl,nCom:2*com+1};});
+  $('cmpBody').innerHTML=rows.map(r=>`<tr><td>${r.src}</td><td>${r.set}</td><td>${r.lam.toFixed(3)}</td><td>${r.hl.toFixed(1)}</td><td>${r.com.toFixed(1)}</td><td>${r.nHl.toFixed(0)}</td><td>${r.nCom.toFixed(0)}</td></tr>`).join('');
+  const rm=rows[0], cv=rows[2], hls=rows.map(r=>r.hl);
+  $('cmpCarver').textContent=cv.nHl.toFixed(0); $('cmpRM').textContent=rm.nHl.toFixed(0);
+  $('cmpCarverC').textContent=cv.nCom.toFixed(0); $('cmpRMC').textContent=rm.nCom.toFixed(0);
+  $('cmpGap').textContent=(Math.ceil((Math.max(...hls)-Math.min(...hls))*10)/10).toFixed(1);
+}
 // ---------- boot ----------
-function all(){drawA();drawB();conv();}
+function all(){drawA();drawB();conv();settings();}
 all();
 window.addEventListener('resize',()=>{drawA();drawB();});
 if(window.matchMedia){window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);}
