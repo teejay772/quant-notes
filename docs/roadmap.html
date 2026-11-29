@@ -124,6 +124,32 @@ details.week summary::-webkit-details-marker{display:none}
 .stat b{font-family:var(--mono);font-size:20px;font-weight:500;font-variant-numeric:tabular-nums}
 .stat span{font-size:13px;color:var(--muted)}
 @media (max-width:560px){.gloss div{grid-template-columns:1fr;gap:2px}h2{font-size:26px}}
+/* books: one row per book; a typographic tile (a label, not the publisher's cover), the citation, then the sections used */
+.books{display:flex;flex-direction:column;gap:12px}
+.book{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;grid-template-columns:96px minmax(0,270px) minmax(0,1fr);gap:18px;align-items:start}
+.tile{width:96px;aspect-ratio:3/4;border-radius:2px 6px 6px 2px;border-left:6px solid var(--purple);background:var(--purple-soft);display:flex;flex-direction:column;justify-content:space-between;padding:10px 8px 9px;overflow:hidden}
+.tile b{font-family:var(--display);font-weight:600;font-size:11.5px;line-height:1.2;color:var(--ink);overflow-wrap:break-word}
+.tile i{font-family:var(--mono);font-style:normal;font-size:10.5px;color:var(--muted)}
+.tile.sts{border-left-color:var(--good);background:var(--good-soft)}
+.tile.math{border-left-color:var(--warm);background:var(--warm-soft)}
+.cv{width:96px}
+.cv img{display:none;width:96px;height:auto;border-radius:2px 6px 6px 2px;border:1px solid var(--line);background:var(--panel)}
+.cv.has img{display:block}
+.cv.has .tile{display:none}
+.bflag{font-size:13px;line-height:1.45;color:var(--warm)}
+.bcite{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bcite h3{font-size:19px}
+.bmeta{font-size:14px;color:var(--muted)}
+.bsec{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;min-width:0}
+.bsec li{display:flex;flex-direction:column;gap:2px;font-size:15px;line-height:1.5;padding-top:10px;border-top:1px solid var(--line)}
+.bsec li:first-child{padding-top:0;border-top:0}
+.bsec .bhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bsec .bhead b{font-family:var(--mono);font-weight:500;font-size:13.5px;color:var(--accent)}
+.bsec .buse{font-size:14px;color:var(--muted)}
+.bst{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:2px 9px;border-radius:999px;white-space:nowrap;color:var(--muted);background:var(--accent-soft)}
+.bst.used{color:var(--good);background:var(--good-soft)}
+@media (max-width:900px){.book{grid-template-columns:96px minmax(0,1fr)}.bsec{grid-column:1/-1}.bsec li:first-child{padding-top:10px;border-top:1px solid var(--line)}}
+@media (max-width:440px){.book{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -178,12 +204,20 @@ details.week summary::-webkit-details-marker{display:none}
     <div><b>src/data.py</b><span>Week 1. Downloads and cleans the daily table: one row per calendar day, columns <code>btc</code>, <code>xau</code>, <code>xau_tradable</code>.</span></div>
     <div><b>src/backtest.py</b><span>Week 2. The backtester with the lag, the cost model, the tradable mask, <code>stats</code>, <code>yearly</code> and <code>walk_forward</code>. Read line by line in note 04.</span></div>
     <div><b>src/signals.py</b><span>Weeks 3–4. The trend rules: <code>tsmom</code>, <code>tsmom_multi</code>, <code>ma_cross</code>, <code>donchian</code>; EWMAC joins in week 3.</span></div>
-    <div><b>scripts/NN_*.py</b><span>Weeks 2–7. One research question per numbered script; <code>02_cost_sensitivity.py</code> is week 2's.</span></div>
+    <div><b>scripts/NN_*.py</b><span>Weeks 2–7. One research question per numbered script; <code>04_lookback_comparison.py</code>, <code>05_cost_stress.py</code> and <code>06_alt_trend_rules.py</code> are week 3's.</span></div>
     <div><b>notes/research_log.md</b><span>Every week. One table row per test, written before the test runs. Failures stay.</span></div>
     <div><b>live/live_alpaca.py</b><span>Weeks 8 and 14. The daily script that turns a frozen rule into orders on the simulated account and appends to <code>results/live_log.csv</code>.</span></div>
     <div><b>notes/&lt;model&gt;_spec.md</b><span>Weeks 7 and 13. The frozen rule, written out exactly, before any live order.</span></div>
     <div><b>tests/</b><span>Every change to <code>src/</code>. Buy-and-hold reproduces the asset, the position is yesterday's signal, costs reduce returns, the mask freezes gold.</span></div>
   </div>
+</section>
+
+<section class="wide">
+  <h2>Books</h2>
+  <p>Books on the plan, in order of first use, with the sections read and the concept each contributes. A section is marked <em>used</em> once the research log or a note on this site cites it; otherwise it carries the week in which it is scheduled. A book held only as a printed copy, and so absent from the project's literature folder, is marked; its chapter descriptions are quoted from the reading list until the chapter is read.</p>
+  <div class="stats" id="bstats"></div>
+  <div class="books" id="books"></div>
+  <p class="note">Each row shows the front cover where an image file is present in <code>covers/</code>; otherwise a tile with the author and year stands in. Cover images are the property of their publishers.</p>
 </section>
 
 <section class="wide">
@@ -199,6 +233,8 @@ details.week summary::-webkit-details-marker{display:none}
     <div><b>Moskowitz et al.</b><span>T. Moskowitz, Y. H. Ooi, L. H. Pedersen, "Time Series Momentum", <em>Journal of Financial Economics</em> 104 (2012). Week 3.</span></div>
     <div><b>Hurst et al.</b><span>B. Hurst, Y. H. Ooi, L. H. Pedersen, "A Century of Evidence on Trend-Following Investing", <em>Journal of Portfolio Management</em> 44 (2017). Week 3.</span></div>
     <div><b>Liu &amp; Tsyvinski</b><span>Y. Liu, A. Tsyvinski, "Risks and Returns of Cryptocurrency", <em>Review of Financial Studies</em> 34 (2021). Week 3.</span></div>
+    <div><b>Brock et al.</b><span>W. Brock, J. Lakonishok, B. LeBaron, "Simple Technical Trading Rules and the Stochastic Properties of Stock Returns", <em>Journal of Finance</em> 47 (1992). Week 3.</span></div>
+    <div><b>Isichenko</b><span>M. Isichenko, <em>Quantitative Portfolio Management: The Art and Science of Statistical Arbitrage</em>, Wiley, 2021. Section 2.1.1 in week 3; 7.1–7.2 in week 5; 1.1, 1.3, 5.1 and 5.3 in week 10; 2.2.1 in week 11.</span></div>
     <div><b>Tsay</b><span>R. Tsay, <em>Analysis of Financial Time Series</em>, 2nd ed., Wiley, 2005. Ch. 1 and 3 in week 4; ch. 2 in week 9; ch. 8 in week 10.</span></div>
     <div><b>Wasserman</b><span>L. Wasserman, <em>All of Statistics</em>, Springer, 2004, ch. 2–3. Week 4, optional.</span></div>
     <div><b>Markowitz</b><span>H. Markowitz, "Portfolio Selection", <em>Journal of Finance</em> 7 (1952). Week 5.</span></div>
@@ -209,7 +245,7 @@ details.week summary::-webkit-details-marker{display:none}
     <div><b>Efron &amp; Tibshirani</b><span>B. Efron, R. Tibshirani, <em>An Introduction to the Bootstrap</em>, Chapman &amp; Hall, 1993, ch. 1–6. Week 7.</span></div>
     <div><b>Politis &amp; Romano</b><span>D. Politis, J. Romano, "The Stationary Bootstrap", <em>Journal of the American Statistical Association</em> 89 (1994). Week 7.</span></div>
     <div><b>Lo &amp; MacKinlay</b><span>A. Lo, A. C. MacKinlay, "Stock Market Prices Do Not Follow Random Walks", <em>Review of Financial Studies</em> 1 (1988). Week 9.</span></div>
-    <div><b>Halls-Moore</b><span>M. Halls-Moore, <em>Successful Algorithmic Trading</em>, QuantStart, 2015, the cointegration chapter. Week 10.</span></div>
+    <div><b>Halls-Moore</b><span>M. Halls-Moore, <em>Successful Algorithmic Trading</em>, QuantStart, 2015. Section 15.1 in week 3; the cointegration chapter in week 10.</span></div>
     <div><b>Shreve</b><span>S. Shreve, <em>Stochastic Calculus for Finance I: The Binomial Asset Pricing Model</em>, Springer, 2004. Weeks 1–3 of the mathematics lane.</span></div>
     <div><b>Avellaneda &amp; Lee</b><span>M. Avellaneda, J.-H. Lee, "Statistical Arbitrage in the US Equities Market", <em>Quantitative Finance</em> 10 (2010), section 2 and appendix. Week 11.</span></div>
   </div>
@@ -234,17 +270,17 @@ const W=[
   math:["Shreve I §1.1, the one-period binomial model: pricing by replication; the worked example (S0 = 4, u = 2, d = 1/2, r = 1/4, K = 5) by hand and in a notebook cell; optional §1.2"],
   out:"data/raw/ with the four downloads; data/clean/daily.csv, one row per calendar day since 2017-08-17 with btc, xau, xau_tradable; the sanity report (missing values, moves over 15%, largest gap) in the research log."},
  {n:2,p:"p1",t:"Backtester with real costs",brief:"A vectorised backtester with the one-bar lag, a cost model and a tradable mask, studied line by line; the cost assumptions replaced by measured broker numbers.",
-  work:["Vectorised backtester: signal → position → P&L, every signal lagged one bar","Cost model: spread plus slippage per unit of turnover; carry (funding) per day held; gold frozen on closed days","Metrics: Sharpe, max drawdown, worst day, turnover, time in market, cost drag","Cost sensitivity: the trend rule at 0×, 1×, 2×, 3× spread crossed with 0 / 5 / 10% carry","Real costs from the brokers' own pages, with date and source, into the README cost table"],
+  work:["Vectorised backtester: signal → position → P&L, every signal lagged one bar","Cost model: spread plus slippage per unit of turnover; carry (funding) per day held; gold frozen on closed days","Metrics: Sharpe, max drawdown, worst day, turnover, time in market, cost drag","Real costs from the brokers' own pages, with date and source, into the README cost table"],
   read:["Carver, Systematic Trading, ch. 1–3 and ch. 12, with his ch. 2 Sharpe-across-periods and ch. 12 cost-template sheets","López de Prado 2018: one line per reason on how the repo handles it","RiskMetrics 1996 ch. 5: the EWMA recursion, against realised_vol","Bailey et al. 2014, Pseudo-Mathematics: why repeated backtesting produces fake results","Sharpe 1994: the definition of the ratio; stats() uses a zero benchmark, recorded as a convention in the log"],
   math:["Shreve I ch. 2: probability on coin-toss space, conditional expectation, the martingale property; exercises 2.1–2.4 and a 10,000-path simulation checking that the discounted price does not drift"],
   links:[["backtest.html","03 · Backtest errors and controls"],["backtester.html","04 · Backtester implementation"],["ewma.html","02 · Volatility estimation by EWMA"],["sharpe.html","06 · Sharpe ratio estimation"]],
-  out:"src/backtest.py annotated; notebooks/02_backtester_study.ipynb, verifying the backtester: a hand-computed six-day example reproduced to four decimals, the position confirmed equal to the lagged signal, and a copy with the lag removed shown to inflate the Sharpe ratio; the tradable mask and its test; results/02_cost_sensitivity.csv; the README cost table with measured numbers; the 2026-01-30 gold print checked against a second source with a verdict in the log; one commit."},
+  out:"src/backtest.py annotated; notebooks/02_backtester_study.ipynb, verifying the backtester: a hand-computed six-day example reproduced to four decimals, the position confirmed equal to the lagged signal, and a copy with the lag removed shown to inflate the Sharpe ratio; the tradable mask and its test; the README cost table with measured numbers; the 2026-01-30 gold print checked against a second source with a verdict in the log; one commit."},
  {n:3,p:"p2",t:"Trend signals on two instruments",brief:"Time-series momentum at several horizons, moving-average crossover, Donchian breakout and EWMAC, on gold and bitcoin separately.",
-  work:["Time-series momentum at 1, 3, 6 and 12 months for XAU and BTC separately","Moving-average crossover and Donchian breakout as alternative trend signals","Carver's EWMAC(16,64) with forecast scaling, compared with tsmom and ma_cross"],
-  read:["Moskowitz, Ooi & Pedersen 2012: the rule, the 12-month lookback, the vol-scaled position formula","Hurst, Ooi & Pedersen 2017: a century of evidence and the drawdown years; the regime list for week 7 comes from here","Liu & Tsyvinski 2021: momentum in bitcoin at one week and one month; what it implies for the BTC lookback grid","Carver ch. 7 and the EWMAC sheet: forecast scaling cell by cell"],
+  work:["Time-series momentum at 1, 3, 6 and 12 months for XAU and BTC separately","Cost and carry stress on those eight runs: cost at 0×, 1×, 2×, 3×; carry at 0, 5 and 10%","Moving-average crossover and Donchian breakout as alternative trend signals","Carver's EWMAC(16,64) with forecast scaling, compared with tsmom and ma_cross"],
+  read:["Moskowitz, Ooi & Pedersen 2012: the rule, the 12-month lookback, the vol-scaled position formula","Hurst, Ooi & Pedersen 2017: a century of evidence and the drawdown years; the regime list for week 7 comes from here","Liu & Tsyvinski 2021: momentum in bitcoin at one week and one month; what it implies for the BTC lookback grid","Brock, Lakonishok & LeBaron 1992: the moving-average and trading-range-break rules on the Dow Jones index, 1897–1986, before costs","Halls-Moore 2015 §15.1: the mechanism of the moving-average crossover","Isichenko 2021 §2.1.1: point-in-time data and lookahead, read before the rule for finished gold bars","Carver ch. 7 and the EWMAC sheet: forecast scaling cell by cell"],
   math:["Shreve I ch. 3 (state prices, Radon–Nikodym derivative) and ch. 5 (random walk, first passage times)"],
   links:[["momentum.html","01 · Time-series momentum"]],
-  out:"Signal research notebook: which horizons work on which instrument, with costs."},
+  out:"results/04_lookback_comparison.csv, results/05_cost_stress.csv and results/06_alt_trend_rules.csv, each with its research-log row written before the run; signal research notebook: which horizons work on which instrument, with costs."},
  {n:4,p:"p2",t:"Volatility sizing and risk",brief:"EWMA realised volatility per instrument, a 10% annual risk target each, a hard leverage cap, and a rule for going flat.",
   work:["EWMA realised volatility per instrument; target 10% annual risk each","Position shrinks as volatility rises; hard cap on leverage","Rule for flat positions when signals disagree or volatility explodes","Gold and bitcoin checked against Carver's instrument criteria, answer in the log"],
   read:["Carver ch. 6, 9 and 10: instruments, volatility targeting, position sizing; his formulas against realised_vol and scale = vol_target / vol","Tsay ch. 1 and 3.1–3.5: fat tails, the stylised facts, GARCH(1,1) against the EWMA estimate on BTC","Wasserman ch. 2–3 only if the distribution material needs backing up"],
@@ -314,7 +350,7 @@ const W=[
   math:["Review: rework the hardest exercises of ch. 3–6; a one-page summary of Itô, Girsanov and Feynman–Kac"],
   out:"Research package complete."}];
 const byN=n=>W.find(w=>w.n===n);
-const SUBJ=[[/quantstats|Alpaca|ccxt|yfinance|README\.md, Data notes|pysystemtrade/i,'prog'],[/Avellaneda/i,'math'],[/López de Prado|RiskMetrics|Bailey|Harvey|Efron|Politis|Tsay|Wasserman|Lo & MacKinlay|Deflated|random prices|Sharpe 1994|Lo 2002|Carver ch\. 8/i,'sts'],[/./,'fin']];
+const SUBJ=[[/quantstats|Alpaca|ccxt|yfinance|README\.md, Data notes|pysystemtrade|Halls-Moore 2015 §15/i,'prog'],[/Avellaneda/i,'math'],[/López de Prado|RiskMetrics|Bailey|Harvey|Efron|Politis|Tsay|Wasserman|Lo & MacKinlay|Deflated|random prices|Sharpe 1994|Lo 2002|Carver ch\. 8/i,'sts'],[/./,'fin']];
 const subj=t=>SUBJ.find(([re])=>re.test(t))[1];
 const SLAB={fin:'finance',sts:'statistics',math:'mathematics',prog:'programming'};
 const tagLi=(t,k)=>`<li><span class="stag ${k}">${SLAB[k]}</span>${t}</li>`;
@@ -335,6 +371,45 @@ $('weeks').innerHTML=W.map(w=>{const st=STATUS[w.n]||'next'; const lab={done:'co
   return `<details class="week" data-n="${w.n}"${st==='now'?' open':''}><summary><span class="wk">Week<b>${w.n}</b></span><span class="wt"><strong>${w.t}</strong><span>${w.brief}</span></span><span class="status ${st}">${lab}</span></summary>
   <div class="wbody"><div><h4>Work</h4><ul>${w.work.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h4>Reading</h4><ul>${w.read.map(x=>tagLi(x,subj(x))).join('')}${(w.math||[]).map(x=>tagLi(x,'math')).join('')}</ul>${w.links?`<p class="note" style="margin-top:8px">Related notes: ${w.links.map(([h,l])=>`<a href="${h}">${l}</a>`).join(' · ')}</p>`:''}</div><div class="out"><h4>Deliverable</h4>${w.out}</div></div></details>`;}).join('');
 document.querySelectorAll('details.week').forEach(d=>d.addEventListener('toggle',()=>{if(d.open) renderTL(+d.dataset.n);}));
+// books: held in the literature folder; st is 'used' only where the research log or a note cites the section
+const SPAN=30, LAMBDA=1-2/(SPAN+1);   // realised_vol uses ewm(span=30); pandas sets the decay factor to 1 - 2/(span+1)
+const BOOKS=[
+ {k:'math',tag:'Shreve',yr:2004,img:'covers/shreve-2004.jpg',t:'Stochastic Calculus for Finance I: The Binomial Asset Pricing Model',by:'Steven E. Shreve',pub:'Springer, 2004',
+  secs:[{s:'§1.1–1.2',c:'Pricing an option by replication in the binomial model.',u:'Mathematics lane.',wk:1},
+        {s:'Ch. 2',c:'Conditional expectation and the martingale property on coin-toss space.',u:'Mathematics lane.',wk:2},
+        {s:'Ch. 3 and 5',c:'State prices and the Radon–Nikodym derivative; the random walk and first passage times.',u:'Mathematics lane; preparation for volume II and the Ornstein–Uhlenbeck process of week 11.',wk:3}]},
+ {k:'fin',tag:'Carver',yr:2015,held:false,img:'covers/carver-2015.jpg',t:'Systematic Trading: A Unique New Method for Designing Trading and Investing Systems',by:'Robert Carver',pub:'Harriman House, 2015',
+  secs:[{s:'Ch. 1–3',c:'Cognitive biases as the case for rules; systematic trading rules; fitting, and why fitted parameters disappoint.',u:'Background for the evaluation rules of the repository.',wk:2},
+        {s:'Ch. 12',c:'Speed and size: trading costs set the fastest rule that can be afforded.',u:'Compared with <code>results/05_cost_stress.csv</code>; the cost template filled with the measured figures.',wk:3},
+        {s:'Ch. 7',c:'Forecasts: the EWMAC rule, scaling to an average absolute forecast of 10, and the cap at ±20.',u:'EWMAC(16,64) implemented in <code>src/signals.py</code> with a test.',wk:3},
+        {s:'Ch. 6, 9 and 10',c:'Instruments; volatility targeting; position sizing.',u:'Compared with <code>realised_vol</code> and the step <code>scale = vol_target / vol</code> in <code>src/backtest.py</code>.',wk:4},
+        {s:'Ch. 4–5',c:'Portfolio allocation by handcrafting; the framework of a trading system.',u:'Instrument weights set at 50/50 by risk; the optimiser is read, not run.',wk:5},
+        {s:'Ch. 8',c:'Combined forecasts: forecast weights and the forecast diversification multiplier.',u:'Applied to the blend of trend rules.',wk:6},
+        {s:'Ch. 13–14',c:'The semi-automatic trader and the asset-allocating investor.',u:'Read for the operating mode of the project.',wk:7},
+        {s:'Ch. 11 and 15',c:'Portfolios and the instrument diversification multiplier; the complete worked system.',u:'Applied to the combined book of both models.',wk:14}]},
+ {k:'sts',tag:'RiskMetrics',yr:1996,img:'covers/riskmetrics-1996.jpg',t:'RiskMetrics Technical Document, 4th edition',by:'J.P. Morgan / Reuters',pub:'New York, 1996',
+  secs:[{s:'Ch. 5',c:'The exponentially weighted moving-average recursion for variance, with a decay factor of 0.94 for daily data.',u:`Compared with <code>realised_vol</code> in <code>src/backtest.py</code>, whose span of ${SPAN} rows corresponds to a decay factor of ${LAMBDA.toFixed(3)}. See note 02.`,wk:3}]},
+ {k:'fin',tag:'Isichenko',yr:2021,img:'covers/isichenko-2021.jpg',t:'Quantitative Portfolio Management: The Art and Science of Statistical Arbitrage',by:'Michael Isichenko',pub:'Wiley, 2021',
+  secs:[{s:'§2.1.1',c:'Point-in-time data and lookahead: each record carries the time at which it became available, and a vendor may rewrite history.',u:'Cited by the specification for finished gold bars in <code>load_daily()</code> (research log, 2026-11-28).',wk:3,st:'used'},
+        {s:'§7.1–7.2',c:'Reasons a simulation departs from live trading; overfitting by repeated simulation.',u:'Read with the walk-forward evaluation.',wk:5},
+        {s:'§1.1 and 1.3',c:'Tick and bar data; linear and log returns.',u:'Read before the bar size of Model 2 is defined.',wk:10},
+        {s:'§5.1 and 5.3',c:'Slippage modelled from the spread, with fees as a component; cost of carry.',u:'Read with the cost check of Model 2.',wk:10},
+        {s:'§2.2.1',c:'Mean reversion as a technical forecast.',u:'Read before the Ornstein–Uhlenbeck fit.',wk:11}]},
+ {k:'fin',tag:'Halls-Moore',yr:2015,img:'covers/halls-moore-2015.jpg',t:'Successful Algorithmic Trading',by:'Michael L. Halls-Moore',pub:'QuantStart, 2015',
+  secs:[{s:'§15.1',c:'The moving-average crossover: two simple moving averages of the close, long while the short average is above the long one.',u:'Read for the mechanism of <code>ma_cross</code> (2026-11-27). Not cited as evidence: the book runs the rule on one stock as a check of a backtester.',wk:3,st:'used'},
+        {s:'Cointegration chapter',c:'Cointegration and the Engle–Granger test.',u:'Introduction to Tsay ch. 8, for the design of Model 2.',wk:10}]},
+ {k:'sts',tag:'Tsay',yr:2005,img:'covers/tsay-2005.jpg',t:'Analysis of Financial Time Series, 2nd edition',by:'Ruey S. Tsay',pub:'Wiley, 2005',
+  secs:[{s:'Ch. 1 and 3.1–3.5',c:'Return distributions, fat tails and the stylised facts; ARCH and GARCH volatility models.',u:'GARCH(1,1) compared with the EWMA estimate on BTC.',wk:4},
+        {s:'Ch. 2.1–2.6',c:'Stationarity, the autocorrelation function, autoregressive models and the ADF test.',u:'Applied to the hourly returns of both instruments.',wk:9},
+        {s:'Ch. 8.5–8.6',c:'Cointegration and the Engle–Granger test.',u:'Background for the design of Model 2.',wk:10}]},
+ {k:'sts',tag:'Wasserman',yr:2004,img:'covers/wasserman-2004.jpg',t:'All of Statistics: A Concise Course in Statistical Inference',by:'Larry Wasserman',pub:'Springer, 2004',
+  secs:[{s:'Ch. 2–3',c:'Random variables and expectation.',u:'Optional; read only if the distribution material in Tsay ch. 1 requires it.',wk:4}]},
+ {k:'sts',tag:'Efron & Tibshirani',yr:1993,img:'covers/efron-tibshirani-1993.jpg',t:'An Introduction to the Bootstrap',by:'Bradley Efron and Robert J. Tibshirani',pub:'Chapman & Hall, 1993',
+  secs:[{s:'Ch. 1–6',c:'The bootstrap: resampling with replacement and the bootstrap estimate of standard error.',u:'Stress test of Model 1: the distribution of maximum drawdown and of the worst year, with the stationary bootstrap of Politis and Romano (1994) for autocorrelated returns.',wk:7}]}];
+const esc=x=>x.replace(/&/g,'&amp;');
+$('books').innerHTML=BOOKS.map(b=>`<article class="book"><div class="cv"><div class="tile ${b.k}" aria-hidden="true"><b>${esc(b.tag)}</b><i>${b.yr}</i></div><img src="${b.img}" alt="Front cover of ${esc(b.t)}" onload="this.parentNode.classList.add('has')" onerror="this.remove()"></div><div class="bcite"><h3>${esc(b.t)}</h3><p class="bmeta">${esc(b.by)}. ${esc(b.pub)}. <span class="stag ${b.k}">${SLAB[b.k]}</span></p>${b.held===false?'<p class="bflag">Held as a printed copy, not in the literature folder: chapter descriptions are quoted from the reading list and are checked against the text as each chapter is read.</p>':''}</div><ul class="bsec">${b.secs.map(x=>`<li><span class="bhead"><b>${x.s}</b><span class="bst${x.st==='used'?' used':''}">${x.st==='used'?'used · week '+x.wk:'week '+x.wk}</span></span><span>${x.c}</span><span class="buse">${x.u}</span></li>`).join('')}</ul></article>`).join('');
+const nSec=BOOKS.reduce((a,b)=>a+b.secs.length,0), nUsed=BOOKS.reduce((a,b)=>a+b.secs.filter(x=>x.st==='used').length,0);
+$('bstats').innerHTML=`<div class="stat"><b>${BOOKS.length}</b><span>books</span></div><div class="stat"><b>${BOOKS.filter(b=>b.held!==false).length}</b><span>held in the literature folder</span></div><div class="stat"><b>${nSec}</b><span>sections on the plan</span></div><div class="stat"><b>${nUsed}</b><span>sections used to date (from the research log)</span></div>`;
 })();
 </script>
 </body>
