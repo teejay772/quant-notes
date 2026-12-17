@@ -189,7 +189,7 @@ details.week summary::-webkit-details-marker{display:none}
   <h2>2 · Weekly scope</h2>
 </section>
 <section class="wide">
-  <p>Each week specifies the <strong>work</strong> (what is built or tested), the <strong>reading</strong> (the sources consulted before the work, so that methods are taken from the literature rather than improvised) and the <strong>deliverable</strong> (the file that records the week's result). Where a note on this site covers the week's method, it is linked. Reading items are labelled by subject. The mathematics lane (Shreve, <em>Stochastic Calculus for Finance</em>) runs in parallel and does not block the model work; it is first required in week 11, where an Ornstein–Uhlenbeck process is fitted.</p>
+  <p>Each week specifies the <strong>work</strong> (what is built or tested), the <strong>reading</strong> (the sources consulted before the work, so that methods are taken from the literature rather than improvised) and the <strong>deliverable</strong> (the file that records the week's result). Where a note on this site covers the week's method, it is linked. A work item is marked <em>complete</em> once the research log records it; a week is marked complete when all of its work items and reading items are, so more than one week can be in progress. Reading items are labelled by subject. The mathematics lane (Shreve, <em>Stochastic Calculus for Finance</em>) runs in parallel and does not block the model work; it is first required in week 11, where an Ornstein–Uhlenbeck process is fitted.</p>
   <div class="skey"><span>Subject:</span><span class="stag fin">finance</span><span class="stag sts">statistics</span><span class="stag math">mathematics</span><span class="stag prog">programming</span></div>
   <div class="weeks" id="weeks"></div>
 </section>
@@ -261,7 +261,9 @@ const PHASES=[
  {id:"p3",name:"Phase III · Simulated trading; Model 2",span:"Weeks 8–13",weeks:[8,9,10,11,12,13]},
  {id:"p4",name:"Phase IV · Combined book and write-up",span:"Weeks 14–16",weeks:[14,15,16]}];
 // status by hand from notes/research_log.md: done | now | next
-const STATUS={1:"done",2:"done",3:"done",4:"done",5:"now"};
+const STATUS={1:"done",2:"done",3:"done",4:"done",5:"now",6:"now"};
+// work items recorded as complete in notes/research_log.md, by week and position in the week's list
+const ITEM_DONE={5:[0,1,2],6:[1]};
 const LIVE=[8,14];
 const W=[
  {n:1,p:"p1",t:"Data: gold and bitcoin",brief:"Download the full daily and hourly history for both instruments, check gaps, weekends and time zones, and save the raw files untouched.",
@@ -287,8 +289,8 @@ const W=[
   math:["Shreve II ch. 1: general probability, measures, expectation; exercises on change of measure"],
   links:[["ewma.html","02 · Volatility estimation by EWMA"]],
   out:"Model 1 v1 with a full-history backtest, costs included."},
- {n:5,p:"p2",t:"Walk-forward testing",brief:"Parameters chosen on training windows and scored strictly out of sample; in-sample and out-of-sample Sharpe compared honestly.",
-  work:["Split the history: fit in sample, evaluate strictly out of sample","Walk-forward re-estimation of every parameter in the grid","In-sample vs out-of-sample Sharpe, per instrument and combined","Instrument weights handcrafted 50/50 by risk; the optimiser read, not run"],
+ {n:5,p:"p2",t:"Walk-forward testing",brief:"Parameters chosen on training windows and scored strictly out of sample; in-sample and out-of-sample Sharpe compared.",
+  work:["Split the history: fit in sample, evaluate strictly out of sample","Walk-forward re-estimation of every parameter in the grid","In-sample vs out-of-sample Sharpe, per instrument; a combined book was excluded in the pre-registration and is not run","Instrument weights handcrafted 50/50 by risk; the optimiser read, not run"],
   read:["Carver ch. 4–5: handcrafting versus fitting weights; the system diagram","Bailey et al. 2015, Probability of Backtest Overfitting, sections 1–4","Markowitz 1952, first half: mean and variance as the two criteria, the efficient set, diversification through covariance; read before Carver ch. 4"],
   math:["Shreve II ch. 2: information, conditioning, filtrations; exercises on conditional expectation"],
   links:[["backtest.html","03 · Backtest errors and controls"]],
@@ -361,7 +363,7 @@ function renderTL(on){
   const w=byN(on); const st=STATUS[on]==='done'?'Complete.':STATUS[on]==='now'?'In progress.':'Not started.';
   $('tlX').innerHTML=`<b>Week ${w.n} · ${w.t}</b><span>${w.brief}</span><span class="note">${st}${LIVE.includes(on)?' A model begins simulated trading this week.':''} Deliverable: ${w.out.split(/;\s|\.\s/)[0].replace(/\.$/,'')}.</span>`;
 }
-renderTL(5);
+renderTL(6);
 // stats computed from the plan
 const nWork=W.reduce((a,w)=>a+w.work.length,0), nRead=W.reduce((a,w)=>a+w.read.length+(w.math||[]).length,0), nDone=Object.values(STATUS).filter(s=>s==='done').length;
 {const c=(sr,r)=>sr*Math.SQRT2/Math.sqrt(1+r); const a=document.getElementById('cmb4'), b=document.getElementById('cmb5'); if(a) a.textContent=c(0.4,0.1).toFixed(2); if(b) b.textContent=c(0.5,0.1).toFixed(2);}
@@ -369,7 +371,7 @@ $('stats').innerHTML=`<div class="stat"><b>${W.length}</b><span>weeks</span></di
 // weeks
 $('weeks').innerHTML=W.map(w=>{const st=STATUS[w.n]||'next'; const lab={done:'complete',now:'in progress',next:'not started'}[st];
   return `<details class="week" data-n="${w.n}"${st==='now'?' open':''}><summary><span class="wk">Week<b>${w.n}</b></span><span class="wt"><strong>${w.t}</strong><span>${w.brief}</span></span><span class="status ${st}">${lab}</span></summary>
-  <div class="wbody"><div><h4>Work</h4><ul>${w.work.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h4>Reading</h4><ul>${w.read.map(x=>tagLi(x,subj(x))).join('')}${(w.math||[]).map(x=>tagLi(x,'math')).join('')}</ul>${w.links?`<p class="note" style="margin-top:8px">Related notes: ${w.links.map(([h,l])=>`<a href="${h}">${l}</a>`).join(' · ')}</p>`:''}</div><div class="out"><h4>Deliverable</h4>${w.out}</div></div></details>`;}).join('');
+  <div class="wbody"><div><h4>Work</h4><ul>${w.work.map((x,i)=>(ITEM_DONE[w.n]||[]).includes(i)?`<li>${x} <span class="bst used">complete</span></li>`:`<li>${x}</li>`).join('')}</ul></div><div><h4>Reading</h4><ul>${w.read.map(x=>tagLi(x,subj(x))).join('')}${(w.math||[]).map(x=>tagLi(x,'math')).join('')}</ul>${w.links?`<p class="note" style="margin-top:8px">Related notes: ${w.links.map(([h,l])=>`<a href="${h}">${l}</a>`).join(' · ')}</p>`:''}</div><div class="out"><h4>Deliverable</h4>${w.out}</div></div></details>`;}).join('');
 document.querySelectorAll('details.week').forEach(d=>d.addEventListener('toggle',()=>{if(d.open) renderTL(+d.dataset.n);}));
 // books: held in the literature folder; st is 'used' only where the research log or a note cites the section
 const SPAN=30, LAMBDA=1-2/(SPAN+1);   // realised_vol uses ewm(span=30); pandas sets the decay factor to 1 - 2/(span+1)
